@@ -1,15 +1,168 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-  <title>Site do Wallace</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jogo: Adivinhe o Número</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111827;
+      color: #f9fafb;
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+    }
+
+    .card {
+      width: min(92vw, 420px);
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 1.5rem;
+    }
+
+    p {
+      line-height: 1.5;
+      color: #d1d5db;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    input {
+      flex: 1;
+      border: 1px solid #4b5563;
+      background: #111827;
+      color: #f9fafb;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 1rem;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      background: #10b981;
+      color: #052e16;
+      font-weight: 700;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(1.05);
+    }
+
+    #reiniciar {
+      background: #60a5fa;
+      color: #0b1f3b;
+    }
+
+    .mensagem {
+      font-weight: 700;
+      min-height: 24px;
+      margin-top: 6px;
+    }
+
+    .stats {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+    }
+  </style>
 </head>
 <body>
-  <h1>Coloque seu R.A e dígito</h1>
-  <form action="https://formsubmit.co/wallacewallpaper9@gmail.com" method="POST">
-    <input type="text" name="ra" placeholder="R.A" required><br>
-    <input type="text" name="digito" placeholder="Dígito" required><br>
-    <button type="submit">Enviar</button>
-  </form>
-  <p>Quando eu verificar, vou fazer a tarefa pra você!</p>
+  <main class="card">
+    <h1>🎯 Adivinhe o Número</h1>
+    <p>Tente adivinhar o número secreto entre <strong>1 e 100</strong>. Você tem 10 tentativas.</p>
+
+    <div class="row">
+      <input id="palpite" type="number" min="1" max="100" placeholder="Digite seu palpite" />
+      <button id="jogar">Tentar</button>
+    </div>
+
+    <button id="reiniciar" type="button">Novo jogo</button>
+
+    <p class="mensagem" id="mensagem"></p>
+    <div class="stats">
+      Tentativas restantes: <span id="restantes">10</span>
+    </div>
+  </main>
+
+  <script>
+    let numeroSecreto = Math.floor(Math.random() * 100) + 1;
+    let tentativasRestantes = 10;
+
+    const palpiteInput = document.getElementById("palpite");
+    const mensagem = document.getElementById("mensagem");
+    const restantes = document.getElementById("restantes");
+    const botaoJogar = document.getElementById("jogar");
+    const botaoReiniciar = document.getElementById("reiniciar");
+
+    function encerrarRodada(texto) {
+      mensagem.textContent = texto;
+      botaoJogar.disabled = true;
+      palpiteInput.disabled = true;
+    }
+
+    function jogar() {
+      const valor = Number(palpiteInput.value);
+
+      if (!Number.isInteger(valor) || valor < 1 || valor > 100) {
+        mensagem.textContent = "Digite um número inteiro de 1 a 100.";
+        return;
+      }
+
+      tentativasRestantes -= 1;
+      restantes.textContent = tentativasRestantes;
+
+      if (valor === numeroSecreto) {
+        encerrarRodada("🎉 Você acertou! Parabéns!");
+        return;
+      }
+
+      if (tentativasRestantes === 0) {
+        encerrarRodada(`💥 Fim de jogo! O número era ${numeroSecreto}.`);
+        return;
+      }
+
+      if (valor < numeroSecreto) {
+        mensagem.textContent = "⬆️ O número secreto é maior.";
+      } else {
+        mensagem.textContent = "⬇️ O número secreto é menor.";
+      }
+
+      palpiteInput.value = "";
+      palpiteInput.focus();
+    }
+
+    function reiniciar() {
+      numeroSecreto = Math.floor(Math.random() * 100) + 1;
+      tentativasRestantes = 10;
+      restantes.textContent = tentativasRestantes;
+      mensagem.textContent = "";
+      botaoJogar.disabled = false;
+      palpiteInput.disabled = false;
+      palpiteInput.value = "";
+      palpiteInput.focus();
+    }
+
+    botaoJogar.addEventListener("click", jogar);
+    botaoReiniciar.addEventListener("click", reiniciar);
+    palpiteInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") jogar();
+    });
+  </script>
 </body>
 </html>
